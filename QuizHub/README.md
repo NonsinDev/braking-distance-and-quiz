@@ -79,6 +79,23 @@ Alle Quizzes liegen als `.json`-Dateien im Ordner `QuizHub/quizzes/`. Du kannst 
 - **Mehrere richtige Antworten:** Wenn 2 oder mehr Optionen `"isCorrect": true` haben, erkennt das System die Frage automatisch als Mehrfachauswahl und signalisiert dies allen Spielern.
 - **Zeitlimit:** Über `timeLimitSeconds` kann jede Frage ihr eigenes Zeitlimit erhalten.
 
+## Quiz-Datenbank (SQLite)
+
+Fragen und Antworten werden standardmäßig aus einer SQLite-Datenbank geladen. Ist die Datenbank nicht erreichbar (Datei nicht anlegbar, beschädigt, gesperrt …) oder leer, verwendet das Backend automatisch die JSON-Dateien aus `quizzes/`. Die Datenbank wird bei jeder Anfrage erneut versucht; Wechsel zwischen Datenbank und JSON werden im Log gemeldet. Konfiguration in `backend/appsettings.json`:
+
+```json
+"QuizStorage": {
+  "Provider": "Sqlite",
+  "SqlitePath": "data/quizhub.db",
+  "ImportJsonOnStartup": true
+}
+```
+
+- Beim Start wird das Schema aus `backend/database/schema.sql` angelegt (Tabellen `quizzes`, `questions`, `answer_options`).
+- Mit `ImportJsonOnStartup` werden alle JSON-Quizzes, deren Id noch nicht in der Datenbank steht, einmalig übernommen. Bestehende Datenbankeinträge werden nie überschrieben.
+- Die Datei `data/quizhub.db` wird erzeugt und ist per `.gitignore` ausgeschlossen.
+- Nur JSON-Dateien verwenden (Datenbank komplett aus): `"Provider": "Json"`.
+
 ## Projektstruktur
 
 ```text

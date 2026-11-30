@@ -99,7 +99,7 @@ public sealed class QuizRepository : IQuizRepository
         return list;
     }
 
-    private static Quiz? ParseQuizFile(string filePath)
+    internal static Quiz? ParseQuizFile(string filePath)
     {
         var jsonText = File.ReadAllText(filePath);
         using var document = JsonDocument.Parse(jsonText, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
