@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useQuizSignalR } from '../useQuizSignalR'
 
+const emit = defineEmits(['quiz-started'])
 const { connect, connected, error, invoke, on } = useQuizSignalR()
 const phase = ref('settings')
 const roomCode = ref('')
@@ -10,6 +11,15 @@ const quizTitle = ref('')
 const players = ref([])
 const availableQuizzes = ref([])
 const selectedQuizId = ref('')
+const quizSearch = ref('')
+const filteredQuizzes = computed(() => {
+  const search = quizSearch.value.trim().toLocaleLowerCase()
+  if (!search) return availableQuizzes.value
+
+  return availableQuizzes.value.filter(quiz =>
+    `${quiz.name} ${quiz.description || ''}`.toLocaleLowerCase().includes(search)
+  )
+})
 
 const questionIndex = ref(-1)
 const totalQuestions = ref(0)
@@ -17,9 +27,9 @@ const currentQuestion = ref(null)
 const revealedCorrectIndices = ref([])
 
 const answered = ref(0)
-const questionDurationSeconds = ref(20)
+const questionDurationSeconds = ref(200)
 const maxPlayers = ref(20)
-const secondsRemaining = ref(20)
+const secondsRemaining = ref(200)
 const nextQuestionCountdown = ref(0)
 const isWaitingForNextQuestion = ref(false)
 const settingsError = ref('')
@@ -96,6 +106,7 @@ function applyQuestionStarted(data) {
   revealedCorrectIndices.value = []
   answered.value = 0
   phase.value = 'question'
+  emit('quiz-started')
   isWaitingForNextQuestion.value = false
   startTimer()
 }
@@ -246,18 +257,30 @@ function returnToStart() { window.location.href = window.location.pathname }
 
         <div class="settings-field">
           <span>Quiz auswählen</span>
-          <div v-if="availableQuizzes.length" class="quiz-selector">
-            <div
-              v-for="quiz in availableQuizzes"
-              :key="quiz.id"
-              class="quiz-card"
-              :class="{ active: selectedQuizId === quiz.id }"
-              @click="selectedQuizId = quiz.id"
-            >
-              <strong>{{ quiz.name }}</strong>
-              <p v-if="quiz.description">{{ quiz.description }}</p>
-              <span class="quiz-badge">{{ quiz.questionCount }} Fragen</span>
+          <div v-if="availableQuizzes.length" class="quiz-browser">
+            <input
+              v-model="quizSearch"
+              class="quiz-search"
+              type="search"
+              placeholder="Quiz suchen..."
+              aria-label="Quizzes durchsuchen"
+            />
+            <div class="quiz-selector">
+              <button
+                v-for="quiz in filteredQuizzes"
+                :key="quiz.id"
+                type="button"
+                class="quiz-card"
+                :class="{ active: selectedQuizId === quiz.id }"
+                :aria-pressed="selectedQuizId === quiz.id"
+                @click="selectedQuizId = quiz.id"
+              >
+                <strong>{{ quiz.name }}</strong>
+                <p v-if="quiz.description">{{ quiz.description }}</p>
+                <span class="quiz-badge">{{ quiz.questionCount }} Fragen</span>
+              </button>
             </div>
+            <p v-if="!filteredQuizzes.length" class="quiz-empty">Keine passenden Quizzes gefunden.</p>
           </div>
           <p v-else class="subtle" style="margin-top: 10px;">Lade Quizzes aus dem Quiz-Ordner...</p>
         </div>

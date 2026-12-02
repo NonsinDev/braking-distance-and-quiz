@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useQuizSignalR } from '../useQuizSignalR'
 
+const emit = defineEmits(['quiz-started'])
 const { connect, connected, error, invoke, on } = useQuizSignalR()
 const code = ref(new URLSearchParams(window.location.search).get('code') || '')
 const playerName = ref('')
@@ -63,6 +64,7 @@ onMounted(async () => {
     currentQuestionIndex.value = data.questionIndex
     totalQuestions.value = data.totalQuestions
     questionActive.value = true
+    emit('quiz-started')
     answered.value = false
     timeExpired.value = false
     selectedOptions.value = []

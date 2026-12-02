@@ -126,13 +126,38 @@ em { font-style: normal; color: #e9573f; }
 }
 
 /* Quiz selection cards in Admin */
+.quiz-browser {
+  margin-top: 12px;
+  padding: 12px;
+  background: #eceae2;
+  border: 1px solid #d5d4ca;
+  border-radius: 6px;
+}
+.settings-field .quiz-search {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #c6c5ba;
+  border-radius: 4px;
+  background: #fff;
+  font: 500 14px Manrope, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.settings-field .quiz-search:focus {
+  border-color: #e9573f;
+}
 .quiz-selector {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
-  margin-top: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 2px 6px 2px 2px;
+  scrollbar-color: #92958d #dedcd4;
+  scrollbar-width: thin;
 }
 .quiz-card {
+  width: 100%;
   background: #dedcd4;
   border: 2px solid transparent;
   padding: 16px;
@@ -141,6 +166,8 @@ em { font-style: normal; color: #e9573f; }
   transition: all .2s;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
   gap: 6px;
 }
 .quiz-card:hover {
@@ -175,6 +202,13 @@ em { font-style: normal; color: #e9573f; }
 }
 .quiz-card.active .quiz-badge {
   background: #e9573f;
+}
+.quiz-empty {
+  margin: 8px 2px 2px;
+  color: #66706a;
+  font: 500 12px 'DM Mono', monospace;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 /* Revealed answer states */
