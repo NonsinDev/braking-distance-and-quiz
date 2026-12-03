@@ -132,3 +132,8 @@ $RECYCLE.BIN/
 # Built Visual Studio Code Extensions
 *.vsix
 AnhaltewegRechner/obj
+
+### QuizHub-Datenbank (wird beim Start erzeugt)
+QuizHub/backend/data/
+*.db-shm
+*.db-wal
